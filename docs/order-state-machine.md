@@ -1,0 +1,105 @@
+# Машина состояний заказа
+
+Источник истины: `apps/api/src/modules/orders/domain/order-state.ts`
+(реализация State) и enum `OrderStatus` в `apps/api/prisma/schema.prisma`.
+Тест: `order-state.test.ts`. Документ заменяет собой ранние рабочие
+наименования статусов из первоначальных требований — нормативны имена ниже.
+
+## 14 состояний
+
+`CREATED`, `PENDING_PAYMENT`, `PAYMENT_FAILED`, `PENDING_CONFIRMATION`,
+`CONFIRMED`, `COOKING`, `QUALITY_CHECK`, `REQUIRES_RESOLUTION`,
+`PACKAGING`, `READY`, `DELIVERING`, `COMPLETED`, `REJECTED`, `CANCELLED`.
+
+## Таблица переходов (по order-state.ts)
+
+| Текущее состояние | Действие | Новое состояние | PaymentStatus | Guard |
+|---|---|---|---|---|
+| CREATED | REQUEST_PAYMENT | PENDING_PAYMENT | PENDING | — |
+| CREATED | SUBMIT_FOR_CONFIRMATION | PENDING_CONFIRMATION | — | — |
+| CREATED | CANCEL | CANCELLED | — | — |
+| PENDING_PAYMENT | PAYMENT_SUCCEEDED | PENDING_CONFIRMATION | PAID | — |
+| PENDING_PAYMENT | PAYMENT_FAILED | PAYMENT_FAILED | UNPAID | — |
+| PENDING_PAYMENT | CANCEL | CANCELLED | — | — |
+| PAYMENT_FAILED | RETRY_PAYMENT | PENDING_PAYMENT | PENDING | — |
+| PAYMENT_FAILED | CANCEL | CANCELLED | — | — |
+| PENDING_CONFIRMATION | CONFIRM | CONFIRMED | — | — |
+| PENDING_CONFIRMATION | REJECT | REJECTED | — | — |
+| PENDING_CONFIRMATION | CANCEL | CANCELLED | — | — |
+| CONFIRMED | START_COOKING | COOKING | — | — |
+| CONFIRMED | RAISE_ISSUE | REQUIRES_RESOLUTION | — | — |
+| CONFIRMED | CANCEL | CANCELLED | — | — |
+| COOKING | COMPLETE_COOKING | QUALITY_CHECK | — | — |
+| COOKING | RAISE_ISSUE | REQUIRES_RESOLUTION | — | — |
+| COOKING | CANCEL | CANCELLED | — | — |
+| QUALITY_CHECK | QUALITY_FAILED | COOKING | — | — |
+| QUALITY_CHECK | QUALITY_PASSED | PACKAGING | — | — |
+| QUALITY_CHECK | RAISE_ISSUE | REQUIRES_RESOLUTION | — | — |
+| QUALITY_CHECK | CANCEL | CANCELLED | — | — |
+| REQUIRES_RESOLUTION | RESOLVE_ISSUE | CONFIRMED | — | — |
+| REQUIRES_RESOLUTION | CANCEL | CANCELLED | — | — |
+| PACKAGING | MARK_READY | READY | — | — |
+| PACKAGING | RAISE_ISSUE | REQUIRES_RESOLUTION | — | — |
+| PACKAGING | CANCEL | CANCELLED | — | — |
+| READY | ASSIGN_COURIER | DELIVERING | — | только DELIVERY |
+| READY | CONFIRM_PICKUP | COMPLETED | — | только PICKUP + PAID |
+| READY | CANCEL | CANCELLED | — | — |
+| DELIVERING | COMPLETE_DELIVERY | COMPLETED | — | PAID |
+| DELIVERING | CANCEL | CANCELLED | — | — |
+| COMPLETED | INITIATE_REFUND | COMPLETED (same-state) | REFUNDED | PAID |
+| REJECTED | — (терминальное) | — | — | — |
+| CANCELLED | — (терминальное) | — | — | — |
+
+Особенности:
+- Возврат средств — **same-state операция** из COMPLETED, не новый статус.
+- Недопустимое действие → `INVALID_TRANSITION` (HTTP 409); нарушение guard →
+  `PRECONDITION_FAILED`.
+- Реализация — полиморфизм: у каждого состояния свой класс со списком
+  правил; центрального switch нет. Восстановление из БД — `restoreOrderState`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> CREATED
+  CREATED --> PENDING_PAYMENT: REQUEST_PAYMENT
+  CREATED --> PENDING_CONFIRMATION: SUBMIT_FOR_CONFIRMATION
+  PENDING_PAYMENT --> PENDING_CONFIRMATION: PAYMENT_SUCCEEDED
+  PENDING_PAYMENT --> PAYMENT_FAILED: PAYMENT_FAILED
+  PAYMENT_FAILED --> PENDING_PAYMENT: RETRY_PAYMENT
+  PENDING_CONFIRMATION --> CONFIRMED: CONFIRM
+  PENDING_CONFIRMATION --> REJECTED: REJECT
+  CONFIRMED --> COOKING: START_COOKING
+  COOKING --> QUALITY_CHECK: COMPLETE_COOKING
+  QUALITY_CHECK --> COOKING: QUALITY_FAILED
+  QUALITY_CHECK --> PACKAGING: QUALITY_PASSED
+  CONFIRMED --> REQUIRES_RESOLUTION: RAISE_ISSUE
+  COOKING --> REQUIRES_RESOLUTION: RAISE_ISSUE
+  QUALITY_CHECK --> REQUIRES_RESOLUTION: RAISE_ISSUE
+  PACKAGING --> REQUIRES_RESOLUTION: RAISE_ISSUE
+  REQUIRES_RESOLUTION --> CONFIRMED: RESOLVE_ISSUE
+  PACKAGING --> READY: MARK_READY
+  READY --> DELIVERING: ASSIGN_COURIER [DELIVERY]
+  READY --> COMPLETED: CONFIRM_PICKUP [PICKUP + PAID]
+  DELIVERING --> COMPLETED: COMPLETE_DELIVERY [PAID]
+  COMPLETED --> COMPLETED: INITIATE_REFUND [PAID → REFUNDED]
+  CREATED --> CANCELLED: CANCEL
+  PENDING_PAYMENT --> CANCELLED: CANCEL
+  PAYMENT_FAILED --> CANCELLED: CANCEL
+  PENDING_CONFIRMATION --> CANCELLED: CANCEL
+  CONFIRMED --> CANCELLED: CANCEL
+  COOKING --> CANCELLED: CANCEL
+  QUALITY_CHECK --> CANCELLED: CANCEL
+  PACKAGING --> CANCELLED: CANCEL
+  READY --> CANCELLED: CANCEL
+  DELIVERING --> CANCELLED: CANCEL
+```
+
+## Проверенные сквозные пути (фактические прогоны)
+
+- **Pickup**: полный путь до `COMPLETED`, оплата `PAID`,
+  `order.version = 9`, записей истории статусов = 10.
+- **Delivery**: заказ `COMPLETED`, доставка `DELIVERED`, оплата `PAID`,
+  `order.version = 11`, записей истории = 12.
+
+Каждый переход пишется в `order_status_history` (кто, откуда, куда, причина)
+и порождает события для Observer-наблюдателей (SSE, кухня, уведомления,
+аналитика) после коммита транзакции.

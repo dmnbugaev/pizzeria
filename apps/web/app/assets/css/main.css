@@ -1,0 +1,441 @@
+@import 'tailwindcss';
+@import '@fontsource/manrope/cyrillic-400.css';
+@import '@fontsource/manrope/cyrillic-500.css';
+@import '@fontsource/manrope/cyrillic-600.css';
+@import '@fontsource/manrope/cyrillic-700.css';
+@import '@fontsource/manrope/cyrillic-800.css';
+@import '@fontsource/unbounded/cyrillic-500.css';
+@import '@fontsource/unbounded/cyrillic-700.css';
+@import '@fontsource/unbounded/cyrillic-900.css';
+
+@theme {
+  --color-cream: #fff4e6;
+  --color-cream-deep: #ffe8cf;
+  --color-primary: #e63946;
+  --color-primary-deep: #c12735;
+  --color-graphite: #202027;
+  --color-graphite-soft: #3a3a44;
+  --color-golden: #ffc857;
+  --color-golden-deep: #e0a92e;
+  --color-pink: #f7a8b8;
+  --color-pink-deep: #e57d96;
+  --color-paper: #fffdf8;
+  --color-ink: #202027;
+
+  --font-display: 'Unbounded', 'Manrope', sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+
+  --shadow-sticker: 0 2px 0 0 var(--color-graphite);
+  --shadow-card: 0 4px 0 0 rgb(32 32 39 / 0.12);
+  --shadow-pop: 6px 6px 0 0 var(--color-graphite);
+
+  --radius-ticket: 1rem;
+
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-steam: steam 2.4s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(4px); }
+  40% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-ink font-body antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  input, select, textarea, button {
+    font: inherit;
+  }
+
+  input, select, textarea {
+    font-size: max(1rem, 1em);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 3px solid Highlight;
+    }
+  }
+}
+
+@layer components {
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-graphite);
+    color: var(--color-cream);
+    border-radius: 0.75rem;
+    font-weight: 700;
+    /* Скрыт вне viewport до клавиатурного фокуса, чтобы не перекрывать логотип. */
+    transform: translateY(calc(-100% - 1.5rem));
+    transition: transform 160ms ease;
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+  }
+
+  /* --- Брендовые текстуры --- */
+
+  .manga-lines {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 10px,
+      rgb(32 32 39 / 0.06) 10px 12px
+    );
+  }
+
+  .manga-lines-strong {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 8px,
+      rgb(32 32 39 / 0.14) 8px 10px
+    );
+  }
+
+  .halftone {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(32 32 39 / 0.12) 1.2px,
+      transparent 1.3px
+    );
+    background-size: 12px 12px;
+  }
+
+  .halftone-pink {
+    background-image: radial-gradient(
+      circle at center,
+      rgb(247 168 184 / 0.45) 1.6px,
+      transparent 1.7px
+    );
+    background-size: 14px 14px;
+  }
+
+  /* Карточка-«страница манги» с толстым контуром */
+  .panel-ink {
+    background: var(--color-paper);
+    border: 3px solid var(--color-graphite);
+    border-radius: var(--radius-ticket);
+    box-shadow: var(--shadow-pop);
+  }
+
+  /* Перфорация билета по бокам */
+  .ticket-edge {
+    --ticket-hole: var(--color-cream);
+    -webkit-mask-image: radial-gradient(circle 9px at 0 50%, transparent 98%, black) ,
+      radial-gradient(circle 9px at 100% 50%, transparent 98%, black);
+    -webkit-mask-size: 51% 100%;
+    -webkit-mask-position: 0 0, 100% 0;
+    -webkit-mask-repeat: no-repeat;
+    mask-image: radial-gradient(circle 9px at 0 50%, transparent 98%, black),
+      radial-gradient(circle 9px at 100% 50%, transparent 98%, black);
+    mask-size: 51% 100%;
+    mask-position: 0 0, 100% 0;
+    mask-repeat: no-repeat;
+  }
+
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border: 2.5px solid var(--color-graphite);
+    border-radius: 999px;
+    background: var(--color-golden);
+    color: var(--color-graphite);
+    font-weight: 800;
+    font-size: 0.8125rem;
+    line-height: 1;
+    box-shadow: var(--shadow-sticker);
+    transform: rotate(-2deg);
+  }
+
+  .sticker--pink {
+    background: var(--color-pink);
+  }
+
+  .sticker--red {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  /* --- Кнопки --- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 48px;
+    padding: 0.625rem 1.5rem;
+    border: 3px solid var(--color-graphite);
+    border-radius: 0.875rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: translate 120ms ease, box-shadow 120ms ease;
+    box-shadow: 0 4px 0 0 var(--color-graphite);
+  }
+
+  .btn:active:not(:disabled) {
+    translate: 0 3px;
+    box-shadow: 0 1px 0 0 var(--color-graphite);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  .btn--golden {
+    background: var(--color-golden);
+    color: var(--color-graphite);
+  }
+
+  .btn--ghost {
+    background: var(--color-paper);
+    color: var(--color-graphite);
+  }
+
+  .btn--sm {
+    min-block-size: 40px;
+    padding: 0.375rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* --- Поля форм --- */
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    margin-block-end: 1.25rem;
+  }
+
+  .field > label {
+    font-weight: 700;
+  }
+
+  .field .hint {
+    font-size: 0.875rem;
+    color: var(--color-graphite-soft);
+  }
+
+  .input {
+    min-block-size: 48px;
+    padding: 0.625rem 1rem;
+    border: 2.5px solid var(--color-graphite);
+    border-radius: 0.75rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .input::placeholder {
+    color: rgb(32 32 39 / 0.4);
+  }
+
+  .input:user-invalid,
+  .input.user-invalid-fallback {
+    border-color: var(--color-primary-deep);
+    background: #fdecec;
+  }
+
+  .input:user-valid,
+  .input.user-valid-fallback {
+    border-color: #2e7d46;
+  }
+
+  .error-msg {
+    display: none;
+    color: var(--color-primary-deep);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* Серверные/программные ошибки: рендерятся через v-if только при наличии
+     текста и помечены role="alert" (assertive live region) — показываем их всегда.
+     Статические подсказки валидации без role по-прежнему скрыты до :user-invalid. */
+  .error-msg[role='alert'],
+  .input:user-invalid ~ .error-msg,
+  .input.user-invalid-fallback ~ .error-msg,
+  .field[data-invalid='true'] .error-msg {
+    display: flex;
+    gap: 0.375rem;
+    align-items: baseline;
+  }
+
+  /* --- Адаптивная таблица (см. guide responsive-table) --- */
+
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(560px, 80dvh);
+    container-type: inline-size;
+    border: 3px solid var(--color-graphite);
+    border-radius: var(--radius-ticket);
+    background: var(--color-paper);
+  }
+
+  .table-wrapper table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9375rem;
+  }
+
+  .table-wrapper caption {
+    text-align: start;
+    font-weight: 800;
+    padding: 0.875rem 1rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+  }
+
+  .table-wrapper thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  .table-wrapper th {
+    text-align: start;
+    font-weight: 800;
+    background: var(--color-golden);
+    color: var(--color-graphite);
+    padding: 0.625rem 1rem;
+    border-block-end: 3px solid var(--color-graphite);
+    white-space: nowrap;
+  }
+
+  .table-wrapper td {
+    padding: 0.625rem 1rem;
+    border-block-end: 2px solid rgb(32 32 39 / 0.12);
+    vertical-align: top;
+  }
+
+  .table-wrapper tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--color-paper);
+    border-block-end: 2px solid rgb(32 32 39 / 0.12);
+    text-align: start;
+  }
+
+  @container (width < 620px) {
+    .table-wrapper[data-stack] table,
+    .table-wrapper[data-stack] thead,
+    .table-wrapper[data-stack] tbody,
+    .table-wrapper[data-stack] tr,
+    .table-wrapper[data-stack] th,
+    .table-wrapper[data-stack] td {
+      display: block;
+    }
+
+    .table-wrapper[data-stack] thead {
+      display: none;
+    }
+
+    .table-wrapper[data-stack] tr {
+      margin: 0.75rem;
+      border: 2.5px solid var(--color-graphite);
+      border-radius: 0.875rem;
+      overflow: hidden;
+    }
+
+    .table-wrapper[data-stack] tbody th {
+      position: sticky;
+      inset-block-start: 0;
+      inset-inline-start: auto;
+      z-index: 2;
+      background: var(--color-cream-deep);
+      border-block-end: 2.5px solid var(--color-graphite);
+      font-family: var(--font-display);
+      font-size: 0.9375rem;
+    }
+
+    .table-wrapper[data-stack] td {
+      border-block-end: 1.5px dashed rgb(32 32 39 / 0.25);
+    }
+
+    .table-wrapper[data-stack] td::before {
+      content: attr(data-label) ': ';
+      font-weight: 800;
+    }
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .fluid-h1 {
+    font-size: clamp(1.9rem, 1.1rem + 3.6vw, 4.2rem);
+    line-height: 1.05;
+    /* Длинные слова («проектирования») на 320px переносятся, не расширяя страницу. */
+    overflow-wrap: break-word;
+  }
+
+  .fluid-h2 {
+    font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.4rem);
+    line-height: 1.12;
+    overflow-wrap: break-word;
+  }
+}

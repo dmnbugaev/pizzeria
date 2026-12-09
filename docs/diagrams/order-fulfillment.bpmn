@@ -1,0 +1,921 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_OrderFulfillment"
+                  targetNamespace="https://anime-pizza.local/bpmn/order-fulfillment"
+                  exporter="Anime Pizza BPMN"
+                  exporterVersion="1.0.0">
+  <bpmn:collaboration id="Collaboration_OrderFulfillment">
+    <bpmn:documentation>БПМН 2 — Приготовление и выполнение заказа. Пул «Выполнение заказа» с дорожками «Кухня», «Администратор», «Курьер»; свёрнутый пул «Клиент» обменивается сообщениями о проблеме приготовления.</bpmn:documentation>
+    <bpmn:participant id="Participant_Client" name="Клиент" />
+    <bpmn:participant id="Participant_VypolnenieZakaza" name="Выполнение заказа" processRef="Process_OrderFulfillment" />
+    <bpmn:messageFlow id="MessageFlow_ProblemaClient" name="Сообщение о проблеме" sourceRef="IntermediateThrow_SoobshitOProbleme" targetRef="Participant_Client" />
+    <bpmn:messageFlow id="MessageFlow_ClientReshenie" name="Решение покупателя" sourceRef="Participant_Client" targetRef="IntermediateCatch_PoluchitReshenie" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_OrderFulfillment" name="Приготовление и выполнение заказа" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_OrderFulfillment">
+      <bpmn:lane id="Lane_Kuhnya" name="Кухня">
+        <bpmn:flowNodeRef>StartEvent_ZakazPoluchen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_IzuchitInformaciu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrinyatVRabotu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_VozmozhnoPrigotovit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SostoyanieCooking</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrigotovitPiccu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProveritKachestvo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Sootvetstvuet</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UpakovatZakaz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SostoyanieReady</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_AdministratorFul" name="Администратор">
+        <bpmn:flowNodeRef>Task_IzuchitProblemu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IntermediateThrow_SoobshitOProbleme</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IntermediateCatch_PoluchitReshenie</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ProblemaReshena</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PeredatNaKuhnyu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OtmenitZakaz_Admin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ZakazOplachen_Admin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VozvratSredstv_Admin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Admin_Refund</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Admin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UvedomitOGotovnosti</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_SposobPolucheniyaFul</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NaznachitKuriera</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SostoyanieDelivering</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_DostavkaVozmozhna</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OtmenitZakaz_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ZakazOplachen_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VozvratSredstv_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Dostavka_Refund</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ProveritNomerZakaza</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_OplataPriPoluchenii_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrinyatOplatu_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Uspeshno_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PeredatZakaz_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PodtverditVydachu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ProcesOkonchen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OtmenitZakaz_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ZakazOplachen_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VozvratSredstv_Samovyvoz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Samovyvoz_Refund</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Samovyvoz</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Kurier" name="Курьер">
+        <bpmn:flowNodeRef>Task_DostavitZakaz</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_OplataPriPoluchenii_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PrinyatOplatu_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Uspeshno_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PeredatZakaz_Dostavka</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PodtverditDostavku</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ZafiksirovatRezultat</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SostoyanieCompleted</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SohranitVremya</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ObnovitDannye</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UvedomitOZavershenii</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazVypolnen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OtmenitZakaz_Kurier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ZakazOplachen_Kurier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_VozvratSredstv_Kurier</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Kurier_Refund</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_ZakazOtmenen_Kurier</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_ZakazPoluchen" name="Заказ получен">
+      <bpmn:documentation>Запускается событием «Передача заказа на кухню» процесса «Оформление и обработка заказа».</bpmn:documentation>
+      <bpmn:outgoing>Flow_Start_Izuchit</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_ZakazPoluchen" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_IzuchitInformaciu" name="Изучить информацию о заказе">
+      <bpmn:incoming>Flow_Start_Izuchit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Izuchit_Prinyat</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PrinyatVRabotu" name="Принять заказ в работу">
+      <bpmn:incoming>Flow_Izuchit_Prinyat</bpmn:incoming>
+      <bpmn:incoming>Flow_Peredat_PrinyatVRabotu</bpmn:incoming>
+      <bpmn:outgoing>Flow_Prinyat_GatewayVozmozhno</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_VozmozhnoPrigotovit" name="Возможно приготовить заказ?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Prinyat_GatewayVozmozhno</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayVozmozhno_Cooking</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayVozmozhno_IzuchitProblemu</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_SostoyanieCooking" name="Изменить состояние на COOKING">
+      <bpmn:documentation>Исходная подпись; в доменной модели соответствует состоянию PREPARING (см. docs/bpmn-execution-mapping.md).</bpmn:documentation>
+      <bpmn:incoming>Flow_GatewayVozmozhno_Cooking</bpmn:incoming>
+      <bpmn:outgoing>Flow_Cooking_Prigotovit</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_PrigotovitPiccu" name="Приготовить пиццу">
+      <bpmn:incoming>Flow_Cooking_Prigotovit</bpmn:incoming>
+      <bpmn:incoming>Flow_GatewaySootvetstvuet_Prigotovit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Prigotovit_Proverka</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ProveritKachestvo" name="Проверить качество заказа">
+      <bpmn:incoming>Flow_Prigotovit_Proverka</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proverka_GatewaySootvetstvuet</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Sootvetstvuet" name="Заказ соответствует требованиям?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Proverka_GatewaySootvetstvuet</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewaySootvetstvuet_Prigotovit</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewaySootvetstvuet_Upakovat</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_UpakovatZakaz" name="Упаковать заказ">
+      <bpmn:incoming>Flow_GatewaySootvetstvuet_Upakovat</bpmn:incoming>
+      <bpmn:outgoing>Flow_Upakovat_Ready</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_SostoyanieReady" name="Изменить состояние на READY">
+      <bpmn:documentation>Исходная подпись; в доменной модели соответствует состоянию READY_FOR_DISPATCH.</bpmn:documentation>
+      <bpmn:incoming>Flow_Upakovat_Ready</bpmn:incoming>
+      <bpmn:outgoing>Flow_Ready_Uvedomit</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_IzuchitProblemu" name="Изучить проблему">
+      <bpmn:incoming>Flow_GatewayVozmozhno_IzuchitProblemu</bpmn:incoming>
+      <bpmn:outgoing>Flow_IzuchitProblemu_Throw</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateThrowEvent id="IntermediateThrow_SoobshitOProbleme" name="Сообщить покупателю о проблеме">
+      <bpmn:incoming>Flow_IzuchitProblemu_Throw</bpmn:incoming>
+      <bpmn:outgoing>Flow_Throw_Catch</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_SoobshitOProbleme" />
+    </bpmn:intermediateThrowEvent>
+    <bpmn:intermediateCatchEvent id="IntermediateCatch_PoluchitReshenie" name="Получить решение покупателя">
+      <bpmn:incoming>Flow_Throw_Catch</bpmn:incoming>
+      <bpmn:outgoing>Flow_Catch_GatewayProblema</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_PoluchitReshenie" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="Gateway_ProblemaReshena" name="Проблема решена?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Catch_GatewayProblema</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayProblema_Peredat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayProblema_Otmenit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PeredatNaKuhnyu" name="Передать заказ на кухню">
+      <bpmn:incoming>Flow_GatewayProblema_Peredat</bpmn:incoming>
+      <bpmn:outgoing>Flow_Peredat_PrinyatVRabotu</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_OtmenitZakaz_Admin" name="Отменить заказ">
+      <bpmn:documentation>Неразрешимая проблема приготовления. Совместимая интерпретация: при уже оплаченном заказе инициируется возврат средств (см. docs/bpmn-analysis.md).</bpmn:documentation>
+      <bpmn:incoming>Flow_GatewayProblema_Otmenit</bpmn:incoming>
+      <bpmn:outgoing>Flow_OtmenitAdmin_GatewayOplachen</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ZakazOplachen_Admin" name="Заказ оплачен?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_OtmenitAdmin_GatewayOplachen</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayOplachenAdmin_Vozvrat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayOplachenAdmin_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_VozvratSredstv_Admin" name="Инициировать возврат средств">
+      <bpmn:incoming>Flow_GatewayOplachenAdmin_Vozvrat</bpmn:incoming>
+      <bpmn:outgoing>Flow_VozvratAdmin_EndRefund</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Admin_Refund" name="Заказ отменён">
+      <bpmn:incoming>Flow_VozvratAdmin_EndRefund</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Admin" name="Заказ отменён">
+      <bpmn:incoming>Flow_GatewayOplachenAdmin_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_UvedomitOGotovnosti" name="Уведомить покупателя о готовности">
+      <bpmn:incoming>Flow_Ready_Uvedomit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Uvedomit_GatewaySposob</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:exclusiveGateway id="Gateway_SposobPolucheniyaFul" name="Какой способ получения выбран?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Uvedomit_GatewaySposob</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewaySposob_Naznachit</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewaySposob_ProveritNomer</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_NaznachitKuriera" name="Назначить курьера">
+      <bpmn:incoming>Flow_GatewaySposob_Naznachit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Naznachit_Delivering</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_SostoyanieDelivering" name="Изменить состояние на DELIVERING">
+      <bpmn:incoming>Flow_Naznachit_Delivering</bpmn:incoming>
+      <bpmn:outgoing>Flow_Delivering_GatewayDostavkaVozmozhna</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_DostavkaVozmozhna" name="Доставка возможна?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Delivering_GatewayDostavkaVozmozhna</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayDostavkaVozmozhna_Otmenit</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayDostavkaVozmozhna_Dostavit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_OtmenitZakaz_Dostavka" name="Отменить заказ">
+      <bpmn:incoming>Flow_GatewayDostavkaVozmozhna_Otmenit</bpmn:incoming>
+      <bpmn:outgoing>Flow_OtmenitDostavka_GatewayOplachen</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ZakazOplachen_Dostavka" name="Заказ оплачен?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_OtmenitDostavka_GatewayOplachen</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayOplachenDostavka_Vozvrat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayOplachenDostavka_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_VozvratSredstv_Dostavka" name="Инициировать возврат средств">
+      <bpmn:incoming>Flow_GatewayOplachenDostavka_Vozvrat</bpmn:incoming>
+      <bpmn:outgoing>Flow_VozvratDostavka_EndRefund</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Dostavka_Refund" name="Заказ отменён">
+      <bpmn:incoming>Flow_VozvratDostavka_EndRefund</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Dostavka" name="Заказ отменён">
+      <bpmn:incoming>Flow_GatewayOplachenDostavka_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_ProveritNomerZakaza" name="Проверить номер заказа">
+      <bpmn:incoming>Flow_GatewaySposob_ProveritNomer</bpmn:incoming>
+      <bpmn:outgoing>Flow_ProveritNomer_GatewayOplataSV</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_OplataPriPoluchenii_Samovyvoz" name="Оплата при получении?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_ProveritNomer_GatewayOplataSV</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayOplataSV_Prinyat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayOplataSV_Peredat</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PrinyatOplatu_Samovyvoz" name="Принять оплату">
+      <bpmn:incoming>Flow_GatewayOplataSV_Prinyat</bpmn:incoming>
+      <bpmn:outgoing>Flow_PrinyatOplatuSV_GatewayUspeshno</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Uspeshno_Samovyvoz" name="Успешно?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_PrinyatOplatuSV_GatewayUspeshno</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayUspeshnoSV_Peredat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayUspeshnoSV_Otmenit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PeredatZakaz_Samovyvoz" name="Передать заказ покупателю">
+      <bpmn:incoming>Flow_GatewayUspeshnoSV_Peredat</bpmn:incoming>
+      <bpmn:incoming>Flow_GatewayOplataSV_Peredat</bpmn:incoming>
+      <bpmn:outgoing>Flow_PeredatSV_PodtverditVydachu</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PodtverditVydachu" name="Подтвердить выдачу заказа">
+      <bpmn:incoming>Flow_PeredatSV_PodtverditVydachu</bpmn:incoming>
+      <bpmn:outgoing>Flow_PodtverditVydachu_End</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_ProcesOkonchen" name="Процесс окончен">
+      <bpmn:incoming>Flow_PodtverditVydachu_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_OtmenitZakaz_Samovyvoz" name="Отменить заказ">
+      <bpmn:documentation>Неуспешная оплата при получении (самовывоз). Совместимая интерпретация: раз оплата не прошла, заказ считается неоплаченным — ветка возврата срабатывает только при частично/ранее оплаченном заказе (см. docs/bpmn-analysis.md).</bpmn:documentation>
+      <bpmn:incoming>Flow_GatewayUspeshnoSV_Otmenit</bpmn:incoming>
+      <bpmn:outgoing>Flow_OtmenitSV_GatewayOplachen</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ZakazOplachen_Samovyvoz" name="Заказ оплачен?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_OtmenitSV_GatewayOplachen</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayOplachenSV_Vozvrat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayOplachenSV_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_VozvratSredstv_Samovyvoz" name="Инициировать возврат средств">
+      <bpmn:incoming>Flow_GatewayOplachenSV_Vozvrat</bpmn:incoming>
+      <bpmn:outgoing>Flow_VozvratSV_EndRefund</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Samovyvoz_Refund" name="Заказ отменён">
+      <bpmn:incoming>Flow_VozvratSV_EndRefund</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Samovyvoz" name="Заказ отменён">
+      <bpmn:incoming>Flow_GatewayOplachenSV_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_DostavitZakaz" name="Доставить заказ">
+      <bpmn:incoming>Flow_GatewayDostavkaVozmozhna_Dostavit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Dostavit_GatewayOplataDostavka</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_OplataPriPoluchenii_Dostavka" name="Оплата при получении?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Dostavit_GatewayOplataDostavka</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayOplataDostavka_Prinyat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayOplataDostavka_Peredat</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PrinyatOplatu_Dostavka" name="Принять оплату">
+      <bpmn:incoming>Flow_GatewayOplataDostavka_Prinyat</bpmn:incoming>
+      <bpmn:outgoing>Flow_PrinyatOplatuDostavka_GatewayUspeshno</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Uspeshno_Dostavka" name="Успешно?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_PrinyatOplatuDostavka_GatewayUspeshno</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayUspeshnoDostavka_Peredat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayUspeshnoDostavka_Otmenit</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_PeredatZakaz_Dostavka" name="Передать заказ покупателю">
+      <bpmn:incoming>Flow_GatewayUspeshnoDostavka_Peredat</bpmn:incoming>
+      <bpmn:incoming>Flow_GatewayOplataDostavka_Peredat</bpmn:incoming>
+      <bpmn:outgoing>Flow_PeredatDostavka_Podtverdit</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_PodtverditDostavku" name="Подтвердить выполнение доставки">
+      <bpmn:incoming>Flow_PeredatDostavka_Podtverdit</bpmn:incoming>
+      <bpmn:outgoing>Flow_PodtverditDostavku_Zafiksirovat</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ZafiksirovatRezultat" name="Зафиксировать результат оплаты">
+      <bpmn:incoming>Flow_PodtverditDostavku_Zafiksirovat</bpmn:incoming>
+      <bpmn:outgoing>Flow_Zafiksirovat_Completed</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SostoyanieCompleted" name="Изменить состояние на COMPLETED">
+      <bpmn:incoming>Flow_Zafiksirovat_Completed</bpmn:incoming>
+      <bpmn:outgoing>Flow_Completed_Sohranit</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SohranitVremya" name="Сохранить фактическое время выполнения">
+      <bpmn:incoming>Flow_Completed_Sohranit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Sohranit_Obnovit</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ObnovitDannye" name="Обновить данные заказа в базе данных">
+      <bpmn:incoming>Flow_Sohranit_Obnovit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Obnovit_Uvedomit</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_UvedomitOZavershenii" name="Уведомить покупателя о завершении">
+      <bpmn:incoming>Flow_Obnovit_Uvedomit</bpmn:incoming>
+      <bpmn:outgoing>Flow_Uvedomit_EndVypolnen</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_ZakazVypolnen" name="Заказ выполнен">
+      <bpmn:incoming>Flow_Uvedomit_EndVypolnen</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="Task_OtmenitZakaz_Kurier" name="Отменить заказ">
+      <bpmn:documentation>Неуспешная оплата при получении (доставка). Совместимая интерпретация, аналогично самовывозу (см. docs/bpmn-analysis.md).</bpmn:documentation>
+      <bpmn:incoming>Flow_GatewayUspeshnoDostavka_Otmenit</bpmn:incoming>
+      <bpmn:outgoing>Flow_OtmenitKurier_GatewayOplachen</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ZakazOplachen_Kurier" name="Заказ оплачен?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_OtmenitKurier_GatewayOplachen</bpmn:incoming>
+      <bpmn:outgoing>Flow_GatewayOplachenKurier_Vozvrat</bpmn:outgoing>
+      <bpmn:outgoing>Flow_GatewayOplachenKurier_End</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_VozvratSredstv_Kurier" name="Инициировать возврат средств">
+      <bpmn:incoming>Flow_GatewayOplachenKurier_Vozvrat</bpmn:incoming>
+      <bpmn:outgoing>Flow_VozvratKurier_EndRefund</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Kurier_Refund" name="Заказ отменён">
+      <bpmn:incoming>Flow_VozvratKurier_EndRefund</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_ZakazOtmenen_Kurier" name="Заказ отменён">
+      <bpmn:incoming>Flow_GatewayOplachenKurier_End</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Start_Izuchit" sourceRef="StartEvent_ZakazPoluchen" targetRef="Task_IzuchitInformaciu" />
+    <bpmn:sequenceFlow id="Flow_Izuchit_Prinyat" sourceRef="Task_IzuchitInformaciu" targetRef="Task_PrinyatVRabotu" />
+    <bpmn:sequenceFlow id="Flow_Prinyat_GatewayVozmozhno" sourceRef="Task_PrinyatVRabotu" targetRef="Gateway_VozmozhnoPrigotovit" />
+    <bpmn:sequenceFlow id="Flow_GatewayVozmozhno_Cooking" name="Да" sourceRef="Gateway_VozmozhnoPrigotovit" targetRef="Task_SostoyanieCooking">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${cookingPossible == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayVozmozhno_IzuchitProblemu" name="Нет" sourceRef="Gateway_VozmozhnoPrigotovit" targetRef="Task_IzuchitProblemu">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${cookingPossible == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Cooking_Prigotovit" sourceRef="Task_SostoyanieCooking" targetRef="Task_PrigotovitPiccu" />
+    <bpmn:sequenceFlow id="Flow_Prigotovit_Proverka" sourceRef="Task_PrigotovitPiccu" targetRef="Task_ProveritKachestvo" />
+    <bpmn:sequenceFlow id="Flow_Proverka_GatewaySootvetstvuet" sourceRef="Task_ProveritKachestvo" targetRef="Gateway_Sootvetstvuet" />
+    <bpmn:sequenceFlow id="Flow_GatewaySootvetstvuet_Prigotovit" name="Нет" sourceRef="Gateway_Sootvetstvuet" targetRef="Task_PrigotovitPiccu">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${qualityOk == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewaySootvetstvuet_Upakovat" name="Да" sourceRef="Gateway_Sootvetstvuet" targetRef="Task_UpakovatZakaz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${qualityOk == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Upakovat_Ready" sourceRef="Task_UpakovatZakaz" targetRef="Task_SostoyanieReady" />
+    <bpmn:sequenceFlow id="Flow_Ready_Uvedomit" sourceRef="Task_SostoyanieReady" targetRef="Task_UvedomitOGotovnosti" />
+    <bpmn:sequenceFlow id="Flow_IzuchitProblemu_Throw" sourceRef="Task_IzuchitProblemu" targetRef="IntermediateThrow_SoobshitOProbleme" />
+    <bpmn:sequenceFlow id="Flow_Throw_Catch" sourceRef="IntermediateThrow_SoobshitOProbleme" targetRef="IntermediateCatch_PoluchitReshenie" />
+    <bpmn:sequenceFlow id="Flow_Catch_GatewayProblema" sourceRef="IntermediateCatch_PoluchitReshenie" targetRef="Gateway_ProblemaReshena" />
+    <bpmn:sequenceFlow id="Flow_GatewayProblema_Peredat" name="Да" sourceRef="Gateway_ProblemaReshena" targetRef="Task_PeredatNaKuhnyu">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${problemResolved == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Peredat_PrinyatVRabotu" sourceRef="Task_PeredatNaKuhnyu" targetRef="Task_PrinyatVRabotu" />
+    <bpmn:sequenceFlow id="Flow_GatewayProblema_Otmenit" name="Нет" sourceRef="Gateway_ProblemaReshena" targetRef="Task_OtmenitZakaz_Admin">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${problemResolved == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OtmenitAdmin_GatewayOplachen" sourceRef="Task_OtmenitZakaz_Admin" targetRef="Gateway_ZakazOplachen_Admin" />
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenAdmin_Vozvrat" name="Да" sourceRef="Gateway_ZakazOplachen_Admin" targetRef="Task_VozvratSredstv_Admin">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenAdmin_End" name="Нет" sourceRef="Gateway_ZakazOplachen_Admin" targetRef="EndEvent_ZakazOtmenen_Admin">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_VozvratAdmin_EndRefund" sourceRef="Task_VozvratSredstv_Admin" targetRef="EndEvent_ZakazOtmenen_Admin_Refund" />
+    <bpmn:sequenceFlow id="Flow_Uvedomit_GatewaySposob" sourceRef="Task_UvedomitOGotovnosti" targetRef="Gateway_SposobPolucheniyaFul" />
+    <bpmn:sequenceFlow id="Flow_GatewaySposob_Naznachit" name="Доставка" sourceRef="Gateway_SposobPolucheniyaFul" targetRef="Task_NaznachitKuriera">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${receivingMethod == 'DELIVERY'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewaySposob_ProveritNomer" name="Самовывоз" sourceRef="Gateway_SposobPolucheniyaFul" targetRef="Task_ProveritNomerZakaza">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${receivingMethod == 'PICKUP'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Naznachit_Delivering" sourceRef="Task_NaznachitKuriera" targetRef="Task_SostoyanieDelivering" />
+    <bpmn:sequenceFlow id="Flow_Delivering_GatewayDostavkaVozmozhna" sourceRef="Task_SostoyanieDelivering" targetRef="Gateway_DostavkaVozmozhna" />
+    <bpmn:sequenceFlow id="Flow_GatewayDostavkaVozmozhna_Otmenit" name="Нет" sourceRef="Gateway_DostavkaVozmozhna" targetRef="Task_OtmenitZakaz_Dostavka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${deliveryPossible == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayDostavkaVozmozhna_Dostavit" name="Да" sourceRef="Gateway_DostavkaVozmozhna" targetRef="Task_DostavitZakaz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${deliveryPossible == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_OtmenitDostavka_GatewayOplachen" sourceRef="Task_OtmenitZakaz_Dostavka" targetRef="Gateway_ZakazOplachen_Dostavka" />
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenDostavka_Vozvrat" name="Да" sourceRef="Gateway_ZakazOplachen_Dostavka" targetRef="Task_VozvratSredstv_Dostavka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenDostavka_End" name="Нет" sourceRef="Gateway_ZakazOplachen_Dostavka" targetRef="EndEvent_ZakazOtmenen_Dostavka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_VozvratDostavka_EndRefund" sourceRef="Task_VozvratSredstv_Dostavka" targetRef="EndEvent_ZakazOtmenen_Dostavka_Refund" />
+    <bpmn:sequenceFlow id="Flow_ProveritNomer_GatewayOplataSV" sourceRef="Task_ProveritNomerZakaza" targetRef="Gateway_OplataPriPoluchenii_Samovyvoz" />
+    <bpmn:sequenceFlow id="Flow_GatewayOplataSV_Prinyat" name="Да" sourceRef="Gateway_OplataPriPoluchenii_Samovyvoz" targetRef="Task_PrinyatOplatu_Samovyvoz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentOnReceipt == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayOplataSV_Peredat" name="Нет" sourceRef="Gateway_OplataPriPoluchenii_Samovyvoz" targetRef="Task_PeredatZakaz_Samovyvoz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentOnReceipt == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PrinyatOplatuSV_GatewayUspeshno" sourceRef="Task_PrinyatOplatu_Samovyvoz" targetRef="Gateway_Uspeshno_Samovyvoz" />
+    <bpmn:sequenceFlow id="Flow_GatewayUspeshnoSV_Peredat" name="Да" sourceRef="Gateway_Uspeshno_Samovyvoz" targetRef="Task_PeredatZakaz_Samovyvoz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSucceeded == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayUspeshnoSV_Otmenit" name="Нет" sourceRef="Gateway_Uspeshno_Samovyvoz" targetRef="Task_OtmenitZakaz_Samovyvoz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSucceeded == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PeredatSV_PodtverditVydachu" sourceRef="Task_PeredatZakaz_Samovyvoz" targetRef="Task_PodtverditVydachu" />
+    <bpmn:sequenceFlow id="Flow_PodtverditVydachu_End" sourceRef="Task_PodtverditVydachu" targetRef="EndEvent_ProcesOkonchen" />
+    <bpmn:sequenceFlow id="Flow_OtmenitSV_GatewayOplachen" sourceRef="Task_OtmenitZakaz_Samovyvoz" targetRef="Gateway_ZakazOplachen_Samovyvoz" />
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenSV_Vozvrat" name="Да" sourceRef="Gateway_ZakazOplachen_Samovyvoz" targetRef="Task_VozvratSredstv_Samovyvoz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenSV_End" name="Нет" sourceRef="Gateway_ZakazOplachen_Samovyvoz" targetRef="EndEvent_ZakazOtmenen_Samovyvoz">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_VozvratSV_EndRefund" sourceRef="Task_VozvratSredstv_Samovyvoz" targetRef="EndEvent_ZakazOtmenen_Samovyvoz_Refund" />
+    <bpmn:sequenceFlow id="Flow_Dostavit_GatewayOplataDostavka" sourceRef="Task_DostavitZakaz" targetRef="Gateway_OplataPriPoluchenii_Dostavka" />
+    <bpmn:sequenceFlow id="Flow_GatewayOplataDostavka_Prinyat" name="Да" sourceRef="Gateway_OplataPriPoluchenii_Dostavka" targetRef="Task_PrinyatOplatu_Dostavka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentOnReceipt == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayOplataDostavka_Peredat" name="Нет" sourceRef="Gateway_OplataPriPoluchenii_Dostavka" targetRef="Task_PeredatZakaz_Dostavka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentOnReceipt == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PrinyatOplatuDostavka_GatewayUspeshno" sourceRef="Task_PrinyatOplatu_Dostavka" targetRef="Gateway_Uspeshno_Dostavka" />
+    <bpmn:sequenceFlow id="Flow_GatewayUspeshnoDostavka_Peredat" name="Да" sourceRef="Gateway_Uspeshno_Dostavka" targetRef="Task_PeredatZakaz_Dostavka">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSucceeded == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayUspeshnoDostavka_Otmenit" name="Нет" sourceRef="Gateway_Uspeshno_Dostavka" targetRef="Task_OtmenitZakaz_Kurier">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${paymentSucceeded == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_PeredatDostavka_Podtverdit" sourceRef="Task_PeredatZakaz_Dostavka" targetRef="Task_PodtverditDostavku" />
+    <bpmn:sequenceFlow id="Flow_PodtverditDostavku_Zafiksirovat" sourceRef="Task_PodtverditDostavku" targetRef="Task_ZafiksirovatRezultat" />
+    <bpmn:sequenceFlow id="Flow_Zafiksirovat_Completed" sourceRef="Task_ZafiksirovatRezultat" targetRef="Task_SostoyanieCompleted" />
+    <bpmn:sequenceFlow id="Flow_Completed_Sohranit" sourceRef="Task_SostoyanieCompleted" targetRef="Task_SohranitVremya" />
+    <bpmn:sequenceFlow id="Flow_Sohranit_Obnovit" sourceRef="Task_SohranitVremya" targetRef="Task_ObnovitDannye" />
+    <bpmn:sequenceFlow id="Flow_Obnovit_Uvedomit" sourceRef="Task_ObnovitDannye" targetRef="Task_UvedomitOZavershenii" />
+    <bpmn:sequenceFlow id="Flow_Uvedomit_EndVypolnen" sourceRef="Task_UvedomitOZavershenii" targetRef="EndEvent_ZakazVypolnen" />
+    <bpmn:sequenceFlow id="Flow_OtmenitKurier_GatewayOplachen" sourceRef="Task_OtmenitZakaz_Kurier" targetRef="Gateway_ZakazOplachen_Kurier" />
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenKurier_Vozvrat" name="Да" sourceRef="Gateway_ZakazOplachen_Kurier" targetRef="Task_VozvratSredstv_Kurier">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_GatewayOplachenKurier_End" name="Нет" sourceRef="Gateway_ZakazOplachen_Kurier" targetRef="EndEvent_ZakazOtmenen_Kurier">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${orderPaid == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_VozvratKurier_EndRefund" sourceRef="Task_VozvratSredstv_Kurier" targetRef="EndEvent_ZakazOtmenen_Kurier_Refund" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_OrderFulfillment">
+    <bpmndi:BPMNPlane id="BPMNPlane_OrderFulfillment" bpmnElement="Collaboration_OrderFulfillment">
+      <bpmndi:BPMNShape id="Participant_Client_di" bpmnElement="Participant_Client" isHorizontal="true">
+        <dc:Bounds x="150" y="40" width="4150" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_VypolnenieZakaza_di" bpmnElement="Participant_VypolnenieZakaza" isHorizontal="true">
+        <dc:Bounds x="150" y="150" width="4150" height="1150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Kuhnya_di" bpmnElement="Lane_Kuhnya" isHorizontal="true">
+        <dc:Bounds x="180" y="150" width="4120" height="250" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_AdministratorFul_di" bpmnElement="Lane_AdministratorFul" isHorizontal="true">
+        <dc:Bounds x="180" y="400" width="4120" height="500" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Kurier_di" bpmnElement="Lane_Kurier" isHorizontal="true">
+        <dc:Bounds x="180" y="900" width="4120" height="400" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_ZakazPoluchen_di" bpmnElement="StartEvent_ZakazPoluchen">
+        <dc:Bounds x="202" y="222" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IzuchitInformaciu_di" bpmnElement="Task_IzuchitInformaciu">
+        <dc:Bounds x="280" y="200" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrinyatVRabotu_di" bpmnElement="Task_PrinyatVRabotu">
+        <dc:Bounds x="480" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_VozmozhnoPrigotovit_di" bpmnElement="Gateway_VozmozhnoPrigotovit" isMarkerVisible="true">
+        <dc:Bounds x="665" y="215" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SostoyanieCooking_di" bpmnElement="Task_SostoyanieCooking">
+        <dc:Bounds x="760" y="200" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrigotovitPiccu_di" bpmnElement="Task_PrigotovitPiccu">
+        <dc:Bounds x="970" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProveritKachestvo_di" bpmnElement="Task_ProveritKachestvo">
+        <dc:Bounds x="1150" y="200" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Sootvetstvuet_di" bpmnElement="Gateway_Sootvetstvuet" isMarkerVisible="true">
+        <dc:Bounds x="1355" y="215" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UpakovatZakaz_di" bpmnElement="Task_UpakovatZakaz">
+        <dc:Bounds x="1450" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SostoyanieReady_di" bpmnElement="Task_SostoyanieReady">
+        <dc:Bounds x="1630" y="200" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_IzuchitProblemu_di" bpmnElement="Task_IzuchitProblemu">
+        <dc:Bounds x="640" y="440" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateThrow_SoobshitOProbleme_di" bpmnElement="IntermediateThrow_SoobshitOProbleme">
+        <dc:Bounds x="815" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatch_PoluchitReshenie_di" bpmnElement="IntermediateCatch_PoluchitReshenie">
+        <dc:Bounds x="895" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ProblemaReshena_di" bpmnElement="Gateway_ProblemaReshena" isMarkerVisible="true">
+        <dc:Bounds x="975" y="455" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PeredatNaKuhnyu_di" bpmnElement="Task_PeredatNaKuhnyu">
+        <dc:Bounds x="1070" y="440" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OtmenitZakaz_Admin_di" bpmnElement="Task_OtmenitZakaz_Admin">
+        <dc:Bounds x="800" y="580" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ZakazOplachen_Admin_di" bpmnElement="Gateway_ZakazOplachen_Admin" isMarkerVisible="true">
+        <dc:Bounds x="975" y="595" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VozvratSredstv_Admin_di" bpmnElement="Task_VozvratSredstv_Admin">
+        <dc:Bounds x="1070" y="580" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Admin_Refund_di" bpmnElement="EndEvent_ZakazOtmenen_Admin_Refund">
+        <dc:Bounds x="1282" y="602" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Admin_di" bpmnElement="EndEvent_ZakazOtmenen_Admin">
+        <dc:Bounds x="982" y="720" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UvedomitOGotovnosti_di" bpmnElement="Task_UvedomitOGotovnosti">
+        <dc:Bounds x="1780" y="440" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_SposobPolucheniyaFul_di" bpmnElement="Gateway_SposobPolucheniyaFul" isMarkerVisible="true">
+        <dc:Bounds x="1995" y="455" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NaznachitKuriera_di" bpmnElement="Task_NaznachitKuriera">
+        <dc:Bounds x="2090" y="440" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SostoyanieDelivering_di" bpmnElement="Task_SostoyanieDelivering">
+        <dc:Bounds x="2280" y="440" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_DostavkaVozmozhna_di" bpmnElement="Gateway_DostavkaVozmozhna" isMarkerVisible="true">
+        <dc:Bounds x="2495" y="455" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OtmenitZakaz_Dostavka_di" bpmnElement="Task_OtmenitZakaz_Dostavka">
+        <dc:Bounds x="2590" y="440" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ZakazOplachen_Dostavka_di" bpmnElement="Gateway_ZakazOplachen_Dostavka" isMarkerVisible="true">
+        <dc:Bounds x="2775" y="455" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VozvratSredstv_Dostavka_di" bpmnElement="Task_VozvratSredstv_Dostavka">
+        <dc:Bounds x="2870" y="440" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Dostavka_Refund_di" bpmnElement="EndEvent_ZakazOtmenen_Dostavka_Refund">
+        <dc:Bounds x="3082" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Dostavka_di" bpmnElement="EndEvent_ZakazOtmenen_Dostavka">
+        <dc:Bounds x="2782" y="560" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ProveritNomerZakaza_di" bpmnElement="Task_ProveritNomerZakaza">
+        <dc:Bounds x="1985" y="640" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OplataPriPoluchenii_Samovyvoz_di" bpmnElement="Gateway_OplataPriPoluchenii_Samovyvoz" isMarkerVisible="true">
+        <dc:Bounds x="2185" y="655" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrinyatOplatu_Samovyvoz_di" bpmnElement="Task_PrinyatOplatu_Samovyvoz">
+        <dc:Bounds x="2145" y="770" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Uspeshno_Samovyvoz_di" bpmnElement="Gateway_Uspeshno_Samovyvoz" isMarkerVisible="true">
+        <dc:Bounds x="2315" y="785" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PeredatZakaz_Samovyvoz_di" bpmnElement="Task_PeredatZakaz_Samovyvoz">
+        <dc:Bounds x="2320" y="640" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PodtverditVydachu_di" bpmnElement="Task_PodtverditVydachu">
+        <dc:Bounds x="2540" y="640" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ProcesOkonchen_di" bpmnElement="EndEvent_ProcesOkonchen">
+        <dc:Bounds x="2752" y="662" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OtmenitZakaz_Samovyvoz_di" bpmnElement="Task_OtmenitZakaz_Samovyvoz">
+        <dc:Bounds x="2430" y="770" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ZakazOplachen_Samovyvoz_di" bpmnElement="Gateway_ZakazOplachen_Samovyvoz" isMarkerVisible="true">
+        <dc:Bounds x="2615" y="785" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VozvratSredstv_Samovyvoz_di" bpmnElement="Task_VozvratSredstv_Samovyvoz">
+        <dc:Bounds x="2710" y="770" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Samovyvoz_Refund_di" bpmnElement="EndEvent_ZakazOtmenen_Samovyvoz_Refund">
+        <dc:Bounds x="2922" y="792" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Samovyvoz_di" bpmnElement="EndEvent_ZakazOtmenen_Samovyvoz">
+        <dc:Bounds x="2622" y="862" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DostavitZakaz_di" bpmnElement="Task_DostavitZakaz">
+        <dc:Bounds x="2455" y="960" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_OplataPriPoluchenii_Dostavka_di" bpmnElement="Gateway_OplataPriPoluchenii_Dostavka" isMarkerVisible="true">
+        <dc:Bounds x="2630" y="975" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PrinyatOplatu_Dostavka_di" bpmnElement="Task_PrinyatOplatu_Dostavka">
+        <dc:Bounds x="2590" y="1110" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Uspeshno_Dostavka_di" bpmnElement="Gateway_Uspeshno_Dostavka" isMarkerVisible="true">
+        <dc:Bounds x="2760" y="1125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PeredatZakaz_Dostavka_di" bpmnElement="Task_PeredatZakaz_Dostavka">
+        <dc:Bounds x="2720" y="960" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PodtverditDostavku_di" bpmnElement="Task_PodtverditDostavku">
+        <dc:Bounds x="2920" y="960" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ZafiksirovatRezultat_di" bpmnElement="Task_ZafiksirovatRezultat">
+        <dc:Bounds x="3130" y="960" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SostoyanieCompleted_di" bpmnElement="Task_SostoyanieCompleted">
+        <dc:Bounds x="3340" y="960" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SohranitVremya_di" bpmnElement="Task_SohranitVremya">
+        <dc:Bounds x="3550" y="960" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ObnovitDannye_di" bpmnElement="Task_ObnovitDannye">
+        <dc:Bounds x="3760" y="960" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UvedomitOZavershenii_di" bpmnElement="Task_UvedomitOZavershenii">
+        <dc:Bounds x="3970" y="960" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazVypolnen_di" bpmnElement="EndEvent_ZakazVypolnen">
+        <dc:Bounds x="4192" y="982" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_OtmenitZakaz_Kurier_di" bpmnElement="Task_OtmenitZakaz_Kurier">
+        <dc:Bounds x="2900" y="1110" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ZakazOplachen_Kurier_di" bpmnElement="Gateway_ZakazOplachen_Kurier" isMarkerVisible="true">
+        <dc:Bounds x="3085" y="1125" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_VozvratSredstv_Kurier_di" bpmnElement="Task_VozvratSredstv_Kurier">
+        <dc:Bounds x="3180" y="1110" width="170" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Kurier_Refund_di" bpmnElement="EndEvent_ZakazOtmenen_Kurier_Refund">
+        <dc:Bounds x="3392" y="1132" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_ZakazOtmenen_Kurier_di" bpmnElement="EndEvent_ZakazOtmenen_Kurier">
+        <dc:Bounds x="3092" y="1230" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Start_Izuchit_di" bpmnElement="Flow_Start_Izuchit">
+        <di:waypoint x="238" y="240" />
+        <di:waypoint x="280" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Izuchit_Prinyat_di" bpmnElement="Flow_Izuchit_Prinyat">
+        <di:waypoint x="440" y="240" />
+        <di:waypoint x="480" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prinyat_GatewayVozmozhno_di" bpmnElement="Flow_Prinyat_GatewayVozmozhno">
+        <di:waypoint x="620" y="240" />
+        <di:waypoint x="665" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayVozmozhno_Cooking_di" bpmnElement="Flow_GatewayVozmozhno_Cooking">
+        <di:waypoint x="715" y="240" />
+        <di:waypoint x="760" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayVozmozhno_IzuchitProblemu_di" bpmnElement="Flow_GatewayVozmozhno_IzuchitProblemu">
+        <di:waypoint x="690" y="265" />
+        <di:waypoint x="690" y="350" />
+        <di:waypoint x="705" y="350" />
+        <di:waypoint x="705" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Cooking_Prigotovit_di" bpmnElement="Flow_Cooking_Prigotovit">
+        <di:waypoint x="930" y="240" />
+        <di:waypoint x="970" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Prigotovit_Proverka_di" bpmnElement="Flow_Prigotovit_Proverka">
+        <di:waypoint x="1110" y="240" />
+        <di:waypoint x="1150" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Proverka_GatewaySootvetstvuet_di" bpmnElement="Flow_Proverka_GatewaySootvetstvuet">
+        <di:waypoint x="1310" y="240" />
+        <di:waypoint x="1355" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewaySootvetstvuet_Prigotovit_di" bpmnElement="Flow_GatewaySootvetstvuet_Prigotovit">
+        <di:waypoint x="1380" y="215" />
+        <di:waypoint x="1380" y="165" />
+        <di:waypoint x="1040" y="165" />
+        <di:waypoint x="1040" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewaySootvetstvuet_Upakovat_di" bpmnElement="Flow_GatewaySootvetstvuet_Upakovat">
+        <di:waypoint x="1405" y="240" />
+        <di:waypoint x="1450" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Upakovat_Ready_di" bpmnElement="Flow_Upakovat_Ready">
+        <di:waypoint x="1590" y="240" />
+        <di:waypoint x="1630" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Ready_Uvedomit_di" bpmnElement="Flow_Ready_Uvedomit">
+        <di:waypoint x="1715" y="280" />
+        <di:waypoint x="1715" y="350" />
+        <di:waypoint x="1865" y="350" />
+        <di:waypoint x="1865" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_IzuchitProblemu_Throw_di" bpmnElement="Flow_IzuchitProblemu_Throw">
+        <di:waypoint x="770" y="480" />
+        <di:waypoint x="815" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Throw_Catch_di" bpmnElement="Flow_Throw_Catch">
+        <di:waypoint x="851" y="480" />
+        <di:waypoint x="895" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Catch_GatewayProblema_di" bpmnElement="Flow_Catch_GatewayProblema">
+        <di:waypoint x="931" y="480" />
+        <di:waypoint x="975" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayProblema_Peredat_di" bpmnElement="Flow_GatewayProblema_Peredat">
+        <di:waypoint x="1025" y="480" />
+        <di:waypoint x="1070" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Peredat_PrinyatVRabotu_di" bpmnElement="Flow_Peredat_PrinyatVRabotu">
+        <di:waypoint x="1145" y="440" />
+        <di:waypoint x="1145" y="330" />
+        <di:waypoint x="550" y="330" />
+        <di:waypoint x="550" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayProblema_Otmenit_di" bpmnElement="Flow_GatewayProblema_Otmenit">
+        <di:waypoint x="1000" y="505" />
+        <di:waypoint x="1000" y="620" />
+        <di:waypoint x="930" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OtmenitAdmin_GatewayOplachen_di" bpmnElement="Flow_OtmenitAdmin_GatewayOplachen">
+        <di:waypoint x="930" y="620" />
+        <di:waypoint x="975" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenAdmin_Vozvrat_di" bpmnElement="Flow_GatewayOplachenAdmin_Vozvrat">
+        <di:waypoint x="1025" y="620" />
+        <di:waypoint x="1070" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenAdmin_End_di" bpmnElement="Flow_GatewayOplachenAdmin_End">
+        <di:waypoint x="1000" y="645" />
+        <di:waypoint x="1000" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_VozvratAdmin_EndRefund_di" bpmnElement="Flow_VozvratAdmin_EndRefund">
+        <di:waypoint x="1240" y="620" />
+        <di:waypoint x="1282" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Uvedomit_GatewaySposob_di" bpmnElement="Flow_Uvedomit_GatewaySposob">
+        <di:waypoint x="1950" y="480" />
+        <di:waypoint x="1995" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewaySposob_Naznachit_di" bpmnElement="Flow_GatewaySposob_Naznachit">
+        <di:waypoint x="2045" y="480" />
+        <di:waypoint x="2090" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Naznachit_Delivering_di" bpmnElement="Flow_Naznachit_Delivering">
+        <di:waypoint x="2240" y="480" />
+        <di:waypoint x="2280" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Delivering_GatewayDostavkaVozmozhna_di" bpmnElement="Flow_Delivering_GatewayDostavkaVozmozhna">
+        <di:waypoint x="2450" y="480" />
+        <di:waypoint x="2495" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayDostavkaVozmozhna_Otmenit_di" bpmnElement="Flow_GatewayDostavkaVozmozhna_Otmenit">
+        <di:waypoint x="2545" y="480" />
+        <di:waypoint x="2590" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayDostavkaVozmozhna_Dostavit_di" bpmnElement="Flow_GatewayDostavkaVozmozhna_Dostavit">
+        <di:waypoint x="2520" y="505" />
+        <di:waypoint x="2520" y="960" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OtmenitDostavka_GatewayOplachen_di" bpmnElement="Flow_OtmenitDostavka_GatewayOplachen">
+        <di:waypoint x="2730" y="480" />
+        <di:waypoint x="2775" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenDostavka_Vozvrat_di" bpmnElement="Flow_GatewayOplachenDostavka_Vozvrat">
+        <di:waypoint x="2825" y="480" />
+        <di:waypoint x="2870" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenDostavka_End_di" bpmnElement="Flow_GatewayOplachenDostavka_End">
+        <di:waypoint x="2800" y="505" />
+        <di:waypoint x="2800" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_VozvratDostavka_EndRefund_di" bpmnElement="Flow_VozvratDostavka_EndRefund">
+        <di:waypoint x="3040" y="480" />
+        <di:waypoint x="3082" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewaySposob_ProveritNomer_di" bpmnElement="Flow_GatewaySposob_ProveritNomer">
+        <di:waypoint x="2020" y="505" />
+        <di:waypoint x="2020" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ProveritNomer_GatewayOplataSV_di" bpmnElement="Flow_ProveritNomer_GatewayOplataSV">
+        <di:waypoint x="2145" y="680" />
+        <di:waypoint x="2185" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplataSV_Prinyat_di" bpmnElement="Flow_GatewayOplataSV_Prinyat">
+        <di:waypoint x="2210" y="705" />
+        <di:waypoint x="2210" y="770" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplataSV_Peredat_di" bpmnElement="Flow_GatewayOplataSV_Peredat">
+        <di:waypoint x="2235" y="680" />
+        <di:waypoint x="2320" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrinyatOplatuSV_GatewayUspeshno_di" bpmnElement="Flow_PrinyatOplatuSV_GatewayUspeshno">
+        <di:waypoint x="2275" y="810" />
+        <di:waypoint x="2315" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayUspeshnoSV_Peredat_di" bpmnElement="Flow_GatewayUspeshnoSV_Peredat">
+        <di:waypoint x="2340" y="785" />
+        <di:waypoint x="2340" y="745" />
+        <di:waypoint x="2400" y="745" />
+        <di:waypoint x="2400" y="720" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayUspeshnoSV_Otmenit_di" bpmnElement="Flow_GatewayUspeshnoSV_Otmenit">
+        <di:waypoint x="2365" y="810" />
+        <di:waypoint x="2430" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OtmenitSV_GatewayOplachen_di" bpmnElement="Flow_OtmenitSV_GatewayOplachen">
+        <di:waypoint x="2570" y="810" />
+        <di:waypoint x="2615" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenSV_Vozvrat_di" bpmnElement="Flow_GatewayOplachenSV_Vozvrat">
+        <di:waypoint x="2665" y="810" />
+        <di:waypoint x="2710" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenSV_End_di" bpmnElement="Flow_GatewayOplachenSV_End">
+        <di:waypoint x="2640" y="835" />
+        <di:waypoint x="2640" y="862" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_VozvratSV_EndRefund_di" bpmnElement="Flow_VozvratSV_EndRefund">
+        <di:waypoint x="2880" y="810" />
+        <di:waypoint x="2922" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PeredatSV_PodtverditVydachu_di" bpmnElement="Flow_PeredatSV_PodtverditVydachu">
+        <di:waypoint x="2480" y="680" />
+        <di:waypoint x="2540" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PodtverditVydachu_End_di" bpmnElement="Flow_PodtverditVydachu_End">
+        <di:waypoint x="2710" y="680" />
+        <di:waypoint x="2752" y="680" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Dostavit_GatewayOplataDostavka_di" bpmnElement="Flow_Dostavit_GatewayOplataDostavka">
+        <di:waypoint x="2585" y="1000" />
+        <di:waypoint x="2630" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplataDostavka_Prinyat_di" bpmnElement="Flow_GatewayOplataDostavka_Prinyat">
+        <di:waypoint x="2655" y="1025" />
+        <di:waypoint x="2655" y="1110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplataDostavka_Peredat_di" bpmnElement="Flow_GatewayOplataDostavka_Peredat">
+        <di:waypoint x="2680" y="1000" />
+        <di:waypoint x="2720" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PrinyatOplatuDostavka_GatewayUspeshno_di" bpmnElement="Flow_PrinyatOplatuDostavka_GatewayUspeshno">
+        <di:waypoint x="2720" y="1150" />
+        <di:waypoint x="2760" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayUspeshnoDostavka_Peredat_di" bpmnElement="Flow_GatewayUspeshnoDostavka_Peredat">
+        <di:waypoint x="2785" y="1125" />
+        <di:waypoint x="2785" y="1060" />
+        <di:waypoint x="2800" y="1060" />
+        <di:waypoint x="2800" y="1040" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayUspeshnoDostavka_Otmenit_di" bpmnElement="Flow_GatewayUspeshnoDostavka_Otmenit">
+        <di:waypoint x="2810" y="1150" />
+        <di:waypoint x="2900" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_OtmenitKurier_GatewayOplachen_di" bpmnElement="Flow_OtmenitKurier_GatewayOplachen">
+        <di:waypoint x="3040" y="1150" />
+        <di:waypoint x="3085" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenKurier_Vozvrat_di" bpmnElement="Flow_GatewayOplachenKurier_Vozvrat">
+        <di:waypoint x="3135" y="1150" />
+        <di:waypoint x="3180" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_GatewayOplachenKurier_End_di" bpmnElement="Flow_GatewayOplachenKurier_End">
+        <di:waypoint x="3110" y="1175" />
+        <di:waypoint x="3110" y="1230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_VozvratKurier_EndRefund_di" bpmnElement="Flow_VozvratKurier_EndRefund">
+        <di:waypoint x="3350" y="1150" />
+        <di:waypoint x="3392" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PeredatDostavka_Podtverdit_di" bpmnElement="Flow_PeredatDostavka_Podtverdit">
+        <di:waypoint x="2880" y="1000" />
+        <di:waypoint x="2920" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_PodtverditDostavku_Zafiksirovat_di" bpmnElement="Flow_PodtverditDostavku_Zafiksirovat">
+        <di:waypoint x="3090" y="1000" />
+        <di:waypoint x="3130" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Zafiksirovat_Completed_di" bpmnElement="Flow_Zafiksirovat_Completed">
+        <di:waypoint x="3300" y="1000" />
+        <di:waypoint x="3340" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Completed_Sohranit_di" bpmnElement="Flow_Completed_Sohranit">
+        <di:waypoint x="3510" y="1000" />
+        <di:waypoint x="3550" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Sohranit_Obnovit_di" bpmnElement="Flow_Sohranit_Obnovit">
+        <di:waypoint x="3720" y="1000" />
+        <di:waypoint x="3760" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Obnovit_Uvedomit_di" bpmnElement="Flow_Obnovit_Uvedomit">
+        <di:waypoint x="3930" y="1000" />
+        <di:waypoint x="3970" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Uvedomit_EndVypolnen_di" bpmnElement="Flow_Uvedomit_EndVypolnen">
+        <di:waypoint x="4150" y="1000" />
+        <di:waypoint x="4192" y="1000" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ProblemaClient_di" bpmnElement="MessageFlow_ProblemaClient">
+        <di:waypoint x="833" y="462" />
+        <di:waypoint x="833" y="380" />
+        <di:waypoint x="750" y="380" />
+        <di:waypoint x="750" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_ClientReshenie_di" bpmnElement="MessageFlow_ClientReshenie">
+        <di:waypoint x="640" y="100" />
+        <di:waypoint x="640" y="410" />
+        <di:waypoint x="913" y="410" />
+        <di:waypoint x="913" y="462" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

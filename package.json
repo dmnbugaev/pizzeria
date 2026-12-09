@@ -1,0 +1,45 @@
+{
+  "name": "anime-pizza",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "argon2",
+      "esbuild",
+      "prisma"
+    ],
+    "overrides": {
+      "effect": "3.22.1",
+      "deepmerge-ts": "8.0.0",
+      "tar": "8.0.2"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --recursive --if-present build",
+    "dev": "pnpm --parallel --filter @anime-pizza/api --filter @anime-pizza/web dev",
+    "lint": "eslint .",
+    "test": "pnpm --recursive --if-present test",
+    "test:integration": "pnpm --filter @anime-pizza/api test:integration",
+    "test:e2e": "pnpm --filter @anime-pizza/web test:e2e",
+    "typecheck": "pnpm --recursive --if-present typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-vue": "10.13.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vue-eslint-parser": "10.5.1"
+  }
+}

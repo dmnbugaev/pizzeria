@@ -1,0 +1,41 @@
+{
+  "name": "@anime-pizza/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxi build",
+    "dev": "nuxi dev --port 3000",
+    "preview": "nuxi preview",
+    "typecheck": "nuxi typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@anime-pizza/contracts": "workspace:*",
+    "@anime-pizza/shared": "workspace:*",
+    "@fontsource/manrope": "5.3.2",
+    "@fontsource/unbounded": "5.3.1",
+    "@pinia/nuxt": "1.0.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@vee-validate/zod": "4.15.1",
+    "bpmn-js": "18.33.1",
+    "echarts": "6.1.0",
+    "nuxt": "4.7.1",
+    "pinia": "4.1.0",
+    "tailwindcss": "4.3.5",
+    "vee-validate": "4.15.1",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@vue/test-utils": "2.6.0",
+    "happy-dom": "21.0.4",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "vue-tsc": "3.4.1"
+  }
+}

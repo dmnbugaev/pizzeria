@@ -1,0 +1,50 @@
+name: Проверка Anime Pizza
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16.11-alpine@sha256:4327b9fd295502f326f44153a1045a7170ddbfffed1c3829798328556cfd09e2
+        env:
+          POSTGRES_DB: anime_pizza_test
+          POSTGRES_USER: anime_pizza
+          POSTGRES_PASSWORD: anime_pizza
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U anime_pizza -d anime_pizza_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://anime_pizza:anime_pizza@localhost:5432/anime_pizza_test?schema=public
+      JWT_ACCESS_SECRET: ci-access-secret-not-for-production-32-bytes-minimum
+      JWT_REFRESH_SECRET: ci-refresh-secret-not-for-production-32-bytes-minimum
+      WEB_ORIGIN: http://localhost:3000
+      ALLOW_DEMO_SEED: "false"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version: 24.21.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @anime-pizza/contracts build && pnpm --filter @anime-pizza/shared build
+      - run: pnpm --filter @anime-pizza/api prisma:generate
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @anime-pizza/api prisma:deploy
+      - run: pnpm test:integration
+      - run: pnpm build
